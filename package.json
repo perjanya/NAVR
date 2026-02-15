@@ -1,0 +1,15 @@
+{
+  "name": "navr-registry",
+  "version": "1.0.0",
+  "description": "National Anatomy Variation Registry",
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod"
+  },
+  "dependencies": {
+    "@vercel/postgres": "^0.5.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

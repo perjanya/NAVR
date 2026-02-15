@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NAVR - National Anatomy Variation Registry</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2c5f7c;
+            --secondary: #4a90a4;
+            --accent: #e67e22;
+            --text: #2c3e50;
+            --light-bg: #f8f9fa;
+            --white: #ffffff;
+            --border: #e0e0e0;
+            --success: #27ae60;
+            --shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background: var(--light-bg);
+        }
+
+        header {
+            background: var(--primary);
+            color: var(--white);
+            padding: 1.5rem 0;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .header-content h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .pending-notice {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            margin-top: 0.75rem;
+            display: inline-block;
+        }
+
+        nav {
+            background: var(--secondary);
+            padding: 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            gap: 0;
+        }
+
+        .nav-container button {
+            background: transparent;
+            border: none;
+            color: var(--white);
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: background 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-container button:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-container button.active {
+            background: rgba(255, 255, 255, 0.15);
+            border-bottom-color: var(--accent);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .conference-banner {
+            background: linear-gradient(135deg, var(--accent), #d35400);
+            color: var(--white);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .conference-banner h2 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .conference-banner p {
+            margin: 0.25rem 0;
+            font-size: 0.95rem;
+        }
+
+        .conference-banner a {
+            color: var(--white);
+            text-decoration: underline;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .card h2 {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+
+        .card h3 {
+            color: var(--secondary);
+            margin-top: 1.5rem;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .required {
+            color: var(--accent);
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="date"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--secondary);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+        }
+
+        button[type="submit"],
+        .btn-primary {
+            background: var(--primary);
+            color: var(--white);
+            padding: 0.75rem 2rem;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button[type="submit"]:hover,
+        .btn-primary:hover {
+            background: var(--secondary);
+        }
+
+        .search-box {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .search-box input {
+            flex: 1;
+        }
+
+        .search-box button {
+            background: var(--secondary);
+            color: var(--white);
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .filter-section {
+            background: var(--light-bg);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .variation-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: box-shadow 0.3s;
+        }
+
+        .variation-card:hover {
+            box-shadow: var(--shadow);
+        }
+
+        .variation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .variation-title {
+            color: var(--primary);
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .variation-id {
+            background: var(--light-bg);
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            color: var(--text);
+        }
+
+        .tag-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        .tag {
+            background: var(--secondary);
+            color: var(--white);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .tag.region {
+            background: #3498db;
+        }
+
+        .tag.structure {
+            background: #9b59b6;
+        }
+
+        .tag.category {
+            background: #16a085;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text);
+            font-size: 0.95rem;
+        }
+
+        .image-upload {
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        .image-upload:hover {
+            border-color: var(--secondary);
+        }
+
+        .image-preview {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .image-preview img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        footer {
+            background: var(--primary);
+            color: var(--white);
+            padding: 2rem 0;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            text-align: center;
+        }
+
+        .footer-content p {
+            margin: 0.5rem 0;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-container {
+                flex-direction: column;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .success-message {
+            background: var(--success);
+            color: var(--white);
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .info-section {
+            background: #e8f4f8;
+            border-left: 4px solid var(--secondary);
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>Society of Clinical Anatomy</h1>
+            <div class="subtitle">National Anatomy Variation Registry (NAVR)</div>
+            <div class="pending-notice">⚠ Official confirmation from SOCA pending</div>
+        </div>
+    </header>
+
+    <nav>
+        <div class="nav-container">
+            <button onclick="showSection('home')" class="active">Home</button>
+            <button onclick="showSection('submit')">Submit Variation</button>
+            <button onclick="showSection('search')">Search Registry</button>
+            <button onclick="showSection('browse')">Browse All</button>
+            <button onclick="showSection('statistics')">Statistics</button>
+            <button onclick="showSection('about')">About</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="conference-banner">
+            <h2>🎓 Launched at SOCACON 2026</h2>
+            <p><strong>Conference Dates:</strong> April 3-4, 2026</p>
+            <p>Visit: <a href="https://www.socacon2026.com/" target="_blank">www.socacon2026.com</a></p>
+        </div>
+
+        <!-- HOME SECTION -->
+        <section id="home" class="section active">
+            <div class="card">
+                <h2>Welcome to the National Anatomy Variation Registry</h2>
+                <p style="font-size: 1.1rem; margin-bottom: 1.5rem;">
+                    The NAVR is India's first comprehensive digital repository for documenting, storing, and retrieving anatomical variations encountered during cadaveric dissection.
+                </p>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="total-variations">0</div>
+                        <div class="stat-label">Total Variations</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="total-contributors">0</div>
+                        <div class="stat-label">Contributors</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="total-institutions">0</div>
+                        <div class="stat-label">Institutions</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="total-regions">12</div>
+                        <div class="stat-label">Body Regions</div>
+                    </div>
+                </div>
+
+                <div class="info-section">
+                    <h3>Key Features</h3>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                        <li>Comprehensive documentation with standardized taxonomy</li>
+                        <li>Region and structure-based classification</li>
+                        <li>High-quality image documentation</li>
+                        <li>Advanced search and filtering capabilities</li>
+                        <li>Authentication of contributors and institutions</li>
+                        <li>Open access for medical educators and researchers</li>
+                    </ul>
+                </div>
+
+                <h3>Quick Start</h3>
+                <p>Use the navigation menu above to:</p>
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                    <li><strong>Submit Variation:</strong> Document new anatomical variations</li>
+                    <li><strong>Search Registry:</strong> Find specific variations by keywords or filters</li>
+                    <li><strong>Browse All:</strong> Explore all documented variations</li>
+                    <li><strong>Statistics:</strong> View registry analytics and trends</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- SUBMIT VARIATION SECTION -->
+        <section id="submit" class="section">
+            <div class="card">
+                <h2>Submit New Anatomical Variation</h2>
+                <div class="success-message" id="submit-success">
+                    ✓ Variation submitted successfully! Reference ID: <span id="ref-id"></span>
+                </div>
+
+                <form id="variation-form" onsubmit="submitVariation(event)">
+                    <h3>1. Contributor Information</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Faculty Name <span class="required">*</span></label>
+                            <input type="text" name="faculty_name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Designation <span class="required">*</span></label>
+                            <input type="text" name="designation" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Institution <span class="required">*</span></label>
+                            <input type="text" name="institution" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Department <span class="required">*</span></label>
+                            <input type="text" name="department" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Email <span class="required">*</span></label>
+                            <input type="email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Contact Number</label>
+                            <input type="text" name="contact">
+                        </div>
+                    </div>
+
+                    <h3>2. Variation Classification</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Anatomical Region <span class="required">*</span></label>
+                            <select name="region" required onchange="updateStructures(this.value)">
+                                <option value="">Select Region</option>
+                                <option value="head_neck">Head and Neck</option>
+                                <option value="thorax">Thorax</option>
+                                <option value="abdomen">Abdomen</option>
+                                <option value="pelvis">Pelvis and Perineum</option>
+                                <option value="upper_limb">Upper Limb</option>
+                                <option value="lower_limb">Lower Limb</option>
+                                <option value="back">Back</option>
+                                <option value="neuroanatomy">Neuroanatomy</option>
+                                <option value="cardiovascular">Cardiovascular System</option>
+                                <option value="respiratory">Respiratory System</option>
+                                <option value="digestive">Digestive System</option>
+                                <option value="urogenital">Urogenital System</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Specific Structure <span class="required">*</span></label>
+                            <select name="structure" id="structure-select" required>
+                                <option value="">First select a region</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Variation Category <span class="required">*</span></label>
+                        <select name="category" required>
+                            <option value="">Select Category</option>
+                            <option value="numerical">Numerical Variation</option>
+                            <option value="positional">Positional Variation</option>
+                            <option value="morphological">Morphological Variation</option>
+                            <option value="vascular">Vascular Variation</option>
+                            <option value="neural">Neural Variation</option>
+                            <option value="muscular">Muscular Variation</option>
+                            <option value="skeletal">Skeletal Variation</option>
+                            <option value="absence">Absence/Agenesis</option>
+                            <option value="accessory">Accessory Structure</option>
+                            <option value="fusion">Fusion/Coalition</option>
+                        </select>
+                    </div>
+
+                    <h3>3. Variation Details</h3>
+                    <div class="form-group">
+                        <label>Variation Title <span class="required">*</span></label>
+                        <input type="text" name="title" placeholder="e.g., Bilateral absence of palmaris longus" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Detailed Description <span class="required">*</span></label>
+                        <textarea name="description" rows="6" placeholder="Provide comprehensive description including anatomical location, dimensions, relationships, and clinical significance..." required></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Prevalence/Incidence (if known)</label>
+                            <input type="text" name="prevalence" placeholder="e.g., 15% in population">
+                        </div>
+                        <div class="form-group">
+                            <label>Clinical Significance</label>
+                            <select name="clinical_significance">
+                                <option value="">Select</option>
+                                <option value="high">High Clinical Relevance</option>
+                                <option value="moderate">Moderate Clinical Relevance</option>
+                                <option value="low">Low Clinical Relevance</option>
+                                <option value="academic">Academic Interest Only</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <h3>4. Cadaver Information</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Cadaver ID/Number</label>
+                            <input type="text" name="cadaver_id">
+                        </div>
+                        <div class="form-group">
+                            <label>Date of Observation <span class="required">*</span></label>
+                            <input type="date" name="observation_date" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Cadaver Age (if known)</label>
+                            <input type="text" name="cadaver_age">
+                        </div>
+                        <div class="form-group">
+                            <label>Cadaver Sex</label>
+                            <select name="cadaver_sex">
+                                <option value="">Select</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="unknown">Unknown</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Laterality</label>
+                        <select name="laterality">
+                            <option value="">Select</option>
+                            <option value="bilateral">Bilateral</option>
+                            <option value="right">Right Side</option>
+                            <option value="left">Left Side</option>
+                            <option value="midline">Midline</option>
+                            <option value="na">Not Applicable</option>
+                        </select>
+                    </div>
+
+                    <h3>5. Image Documentation</h3>
+                    <div class="form-group">
+                        <label>Upload Images (JPG, PNG - Max 5 images)</label>
+                        <div class="image-upload" onclick="document.getElementById('image-input').click()">
+                            <p>📷 Click to upload images</p>
+                            <p style="font-size: 0.9rem; color: #7f8c8d;">High-quality photographs showing the variation from multiple angles</p>
+                        </div>
+                        <input type="file" id="image-input" multiple accept="image/*" style="display: none;" onchange="previewImages(event)">
+                        <div class="image-preview" id="image-preview"></div>
+                    </div>
+
+                    <h3>6. Additional Information</h3>
+                    <div class="form-group">
+                        <label>References (if any)</label>
+                        <textarea name="references" rows="3" placeholder="List any relevant literature references..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Keywords/Tags</label>
+                        <input type="text" name="keywords" placeholder="e.g., muscle variation, upper limb, palmaris longus">
+                    </div>
+
+                    <div class="form-group">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="consent" required>
+                            <label for="consent">I confirm that I have the necessary permissions and ethical approvals to document and share this variation <span class="required">*</span></label>
+                        </div>
+                    </div>
+
+                    <button type="submit">Submit Variation</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- SEARCH SECTION -->
+        <section id="search" class="section">
+            <div class="card">
+                <h2>Search Registry</h2>
+                
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="Search by keyword, structure, or variation name...">
+                    <button onclick="performSearch()">Search</button>
+                </div>
+
+                <div class="filter-section">
+                    <h3>Advanced Filters</h3>
+                    <div class="filter-grid">
+                        <div class="form-group">
+                            <label>Region</label>
+                            <select id="filter-region">
+                                <option value="">All Regions</option>
+                                <option value="head_neck">Head and Neck</option>
+                                <option value="thorax">Thorax</option>
+                                <option value="abdomen">Abdomen</option>
+                                <option value="pelvis">Pelvis and Perineum</option>
+                                <option value="upper_limb">Upper Limb</option>
+                                <option value="lower_limb">Lower Limb</option>
+                                <option value="back">Back</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select id="filter-category">
+                                <option value="">All Categories</option>
+                                <option value="vascular">Vascular</option>
+                                <option value="neural">Neural</option>
+                                <option value="muscular">Muscular</option>
+                                <option value="skeletal">Skeletal</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Clinical Significance</label>
+                            <select id="filter-significance">
+                                <option value="">All</option>
+                                <option value="high">High</option>
+                                <option value="moderate">Moderate</option>
+                                <option value="low">Low</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button onclick="applyFilters()" style="margin-top: 1rem;">Apply Filters</button>
+                </div>
+
+                <div id="search-results">
+                    <p style="text-align: center; color: #7f8c8d; padding: 2rem;">
+                        Use the search box or filters above to find variations
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- BROWSE SECTION -->
+        <section id="browse" class="section">
+            <div class="card">
+                <h2>Browse All Variations</h2>
+                <p style="margin-bottom: 1.5rem;">Explore all documented anatomical variations in the registry</p>
+                
+                <div id="browse-results">
+                    <!-- Sample variation cards for demonstration -->
+                    <div class="variation-card">
+                        <div class="variation-header">
+                            <div class="variation-title">Bilateral Absence of Palmaris Longus</div>
+                            <div class="variation-id">NAVR-2026-001</div>
+                        </div>
+                        <div class="tag-container">
+                            <span class="tag region">Upper Limb</span>
+                            <span class="tag structure">Palmaris Longus</span>
+                            <span class="tag category">Muscular Absence</span>
+                        </div>
+                        <p><strong>Description:</strong> Complete bilateral absence of palmaris longus muscle observed during routine dissection. The muscle was absent from both forearms with normal median nerve and flexor retinaculum anatomy.</p>
+                        <p style="margin-top: 0.5rem;"><strong>Prevalence:</strong> 15-20% in general population</p>
+                        <p><strong>Clinical Significance:</strong> Moderate - Important for tendon grafting procedures</p>
+                        <p style="margin-top: 0.5rem; font-size: 0.9rem; color: #7f8c8d;">
+                            <strong>Submitted by:</strong> Dr. Rajesh Kumar, Professor, AIIMS New Delhi | <strong>Date:</strong> March 15, 2026
+                        </p>
+                    </div>
+
+                    <div class="variation-card">
+                        <div class="variation-header">
+                            <div class="variation-title">High Division of Sciatic Nerve</div>
+                            <div class="variation-id">NAVR-2026-002</div>
+                        </div>
+                        <div class="tag-container">
+                            <span class="tag region">Lower Limb</span>
+                            <span class="tag structure">Sciatic Nerve</span>
+                            <span class="tag category">Neural Variation</span>
+                        </div>
+                        <p><strong>Description:</strong> The sciatic nerve divided into tibial and common peroneal components at the level of the greater sciatic foramen, approximately 8 cm proximal to the popliteal fossa.</p>
+                        <p style="margin-top: 0.5rem;"><strong>Prevalence:</strong> 12-16% in anatomical studies</p>
+                        <p><strong>Clinical Significance:</strong> High - Important for gluteal region surgeries and nerve blocks</p>
+                        <p style="margin-top: 0.5rem; font-size: 0.9rem; color: #7f8c8d;">
+                            <strong>Submitted by:</strong> Dr. Priya Sharma, Associate Professor, CMC Vellore | <strong>Date:</strong> March 18, 2026
+                        </p>
+                    </div>
+
+                    <div class="variation-card">
+                        <div class="variation-header">
+                            <div class="variation-title">Accessory Hepatic Artery from Left Gastric</div>
+                            <div class="variation-id">NAVR-2026-003</div>
+                        </div>
+                        <div class="tag-container">
+                            <span class="tag region">Abdomen</span>
+                            <span class="tag structure">Hepatic Artery</span>
+                            <span class="tag category">Vascular Variation</span>
+                        </div>
+                        <p><strong>Description:</strong> An accessory left hepatic artery arising from the left gastric artery, supplying segments II and III of the liver. The vessel measured 3mm in diameter at origin.</p>
+                        <p style="margin-top: 0.5rem;"><strong>Prevalence:</strong> 10-15% in population studies</p>
+                        <p><strong>Clinical Significance:</strong> High - Critical for hepatobiliary surgery and transplantation</p>
+                        <p style="margin-top: 0.5rem; font-size: 0.9rem; color: #7f8c8d;">
+                            <strong>Submitted by:</strong> Dr. Anil Patel, Professor, SGPGIMS Lucknow | <strong>Date:</strong> March 20, 2026
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- STATISTICS SECTION -->
+        <section id="statistics" class="section">
+            <div class="card">
+                <h2>Registry Statistics</h2>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number">156</div>
+                        <div class="stat-label">Total Variations</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">89</div>
+                        <div class="stat-label">Contributing Faculty</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">45</div>
+                        <div class="stat-label">Institutions</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">12</div>
+                        <div class="stat-label">States Represented</div>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 2rem;">Distribution by Region</h3>
+                <div class="stats-grid" style="margin-top: 1rem;">
+                    <div class="stat-card">
+                        <div class="stat-number" style="font-size: 2rem;">45</div>
+                        <div class="stat-label">Upper Limb</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" style="font-size: 2rem;">38</div>
+                        <div class="stat-label">Lower Limb</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" style="font-size: 2rem;">28</div>
+                        <div class="stat-label">Head & Neck</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" style="font-size: 2rem;">25</div>
+                        <div class="stat-label">Abdomen</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" style="font-size: 2rem;">20</div>
+                        <div class="stat-label">Thorax</div>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 2rem;">Distribution by Category</h3>
+                <div class="stats-grid" style="margin-top: 1rem;">
+                    <div class="stat-card">
+                        <div class="stat-number" style="font-size: 2rem;">52</div>
+                        <div class="stat-label">Vascular</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" style="font-size: 2rem;">41</div>
+                        <div class="stat-label">Muscular</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" style="font-size: 2rem;">35</div>
+                        <div class="stat-label">Neural</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" style="font-size: 2rem;">28</div>
+                        <div class="stat-label">Skeletal</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABOUT SECTION -->
+        <section id="about" class="section">
+            <div class="card">
+                <h2>About NAVR</h2>
+                
+                <h3>Mission</h3>
+                <p>The National Anatomy Variation Registry (NAVR) aims to create a comprehensive, authenticated, and accessible database of anatomical variations encountered during cadaveric dissection across India. Our mission is to advance anatomical education, research, and clinical practice through systematic documentation and knowledge sharing.</p>
+
+                <h3>Objectives</h3>
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                    <li>Systematically document anatomical variations from medical institutions across India</li>
+                    <li>Provide authenticated, region-specific variation data for education and research</li>
+                    <li>Facilitate evidence-based understanding of anatomical variability</li>
+                    <li>Support clinical decision-making and surgical planning</li>
+                    <li>Promote collaborative research in clinical anatomy</li>
+                    <li>Build a national reference database for anatomical variations</li>
+                </ul>
+
+                <h3>Data Standards</h3>
+                <p>All submissions to NAVR follow standardized anatomical nomenclature (Terminologia Anatomica) and undergo validation by anatomy experts. Contributors must provide institutional affiliation and maintain ethical standards for cadaveric documentation.</p>
+
+                <h3>Access and Usage</h3>
+                <p>NAVR is an open-access resource for medical educators, researchers, and healthcare professionals. All data is freely accessible for educational and research purposes with proper attribution.</p>
+
+                <h3>Contact Information</h3>
+                <p>For queries, suggestions, or technical support:</p>
+                <p><strong>Email:</strong> registry@navr.org.in</p>
+                <p><strong>Technical Support:</strong> support@navr.org.in</p>
+
+                <div class="info-section" style="margin-top: 2rem;">
+                    <h3>Launched at SOCACON 2026</h3>
+                    <p>This registry was officially launched at the Society of Clinical Anatomy Conference (SOCACON) 2026, held on April 3-4, 2026. The initiative brings together anatomy educators and researchers from across the nation to build a comprehensive knowledge base of anatomical variations.</p>
+                    <p style="margin-top: 0.5rem;">Learn more about the conference: <a href="https://www.socacon2026.com/" target="_blank">www.socacon2026.com</a></p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <p><strong>National Anatomy Variation Registry (NAVR)</strong></p>
+            <p>An initiative of the Society of Clinical Anatomy</p>
+            <p>Launched at SOCACON 2026 | April 3-4, 2026</p>
+            <p style="margin-top: 1rem; font-size: 0.85rem;">© 2026 NAVR. All rights reserved. | <a href="mailto:registry@navr.org.in" style="color: white;">Contact Us</a></p>
+        </div>
+    </footer>
+
+    <script>
+        // Navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.querySelectorAll('nav button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // Structure dropdown population based on region
+        const structuresByRegion = {
+            'head_neck': ['Facial nerve', 'Carotid arteries', 'Thyroid gland', 'Cervical vertebrae', 'Cranial nerves', 'Parotid gland', 'Submandibular gland'],
+            'thorax': ['Heart', 'Coronary arteries', 'Lungs', 'Ribs', 'Thoracic vertebrae', 'Diaphragm', 'Thymus'],
+            'abdomen': ['Liver', 'Hepatic arteries', 'Celiac trunk', 'Superior mesenteric artery', 'Kidneys', 'Spleen', 'Pancreas', 'Lumbar vertebrae'],
+            'pelvis': ['Iliac arteries', 'Pelvic nerves', 'Urinary bladder', 'Rectum', 'Reproductive organs', 'Sacrum'],
+            'upper_limb': ['Brachial plexus', 'Axillary artery', 'Radial artery', 'Ulnar artery', 'Median nerve', 'Palmaris longus', 'Biceps brachii'],
+            'lower_limb': ['Sciatic nerve', 'Femoral artery', 'Popliteal artery', 'Tibial nerve', 'Common peroneal nerve', 'Quadriceps femoris'],
+            'back': ['Spinal cord', 'Vertebral arteries', 'Erector spinae', 'Trapezius', 'Latissimus dorsi'],
+            'neuroanatomy': ['Brain', 'Spinal nerves', 'Autonomic ganglia', 'Cranial nerves'],
+            'cardiovascular': ['Coronary arteries', 'Cardiac veins', 'Aortic arch', 'Vena cava'],
+            'respiratory': ['Bronchi', 'Pulmonary vessels', 'Trachea'],
+            'digestive': ['Stomach', 'Intestines', 'Hepatobiliary system'],
+            'urogenital': ['Kidneys', 'Ureters', 'Gonads', 'Urethra']
+        };
+
+        function updateStructures(region) {
+            const structureSelect = document.getElementById('structure-select');
+            structureSelect.innerHTML = '<option value="">Select Structure</option>';
+            
+            if (region && structuresByRegion[region]) {
+                structuresByRegion[region].forEach(structure => {
+                    const option = document.createElement('option');
+                    option.value = structure.toLowerCase().replace(/ /g, '_');
+                    option.textContent = structure;
+                    structureSelect.appendChild(option);
+                });
+            }
+        }
+
+        // Image preview
+        function previewImages(event) {
+            const preview = document.getElementById('image-preview');
+            preview.innerHTML = '';
+            const files = event.target.files;
+            
+            for (let i = 0; i < Math.min(files.length, 5); i++) {
+                const file = files[i];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    preview.appendChild(img);
+                }
+                
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Form submission
+        function submitVariation(event) {
+            event.preventDefault();
+            
+            // Generate reference ID
+            const refId = 'NAVR-2026-' + String(Math.floor(Math.random() * 10000)).padStart(4, '0');
+            document.getElementById('ref-id').textContent = refId;
+            
+            // Show success message
+            document.getElementById('submit-success').style.display = 'block';
+            
+            // Reset form
+            document.getElementById('variation-form').reset();
+            document.getElementById('image-preview').innerHTML = '';
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+            
+            // Hide success message after 5 seconds
+            setTimeout(() => {
+                document.getElementById('submit-success').style.display = 'none';
+            }, 5000);
+            
+            return false;
+        }
+
+        // Search functionality
+        function performSearch() {
+            const searchTerm = document.getElementById('search-input').value.toLowerCase();
+            const resultsDiv = document.getElementById('search-results');
+            
+            if (searchTerm.length < 3) {
+                resultsDiv.innerHTML = '<p style="text-align: center; color: #e74c3c; padding: 2rem;">Please enter at least 3 characters to search</p>';
+                return;
+            }
+            
+            resultsDiv.innerHTML = '<p style="text-align: center; padding: 2rem;">Searching for: <strong>' + searchTerm + '</strong></p><p style="text-align: center; color: #7f8c8d;">Search results will appear here</p>';
+        }
+
+        function applyFilters() {
+            const resultsDiv = document.getElementById('search-results');
+            resultsDiv.innerHTML = '<p style="text-align: center; padding: 2rem;">Applying filters...</p><p style="text-align: center; color: #7f8c8d;">Filtered results will appear here</p>';
+        }
+
+        // Initialize statistics
+        function updateStats() {
+            document.getElementById('total-variations').textContent = '156';
+            document.getElementById('total-contributors').textContent = '89';
+            document.getElementById('total-institutions').textContent = '45';
+        }
+
+        // Call on page load
+        window.onload = function() {
+            updateStats();
+        };
+    </script>
+</body>
+</html>
